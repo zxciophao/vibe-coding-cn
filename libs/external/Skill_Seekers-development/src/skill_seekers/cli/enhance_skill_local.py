@@ -344,7 +344,7 @@ rm {prompt_file}
                         # Clean up prompt file
                         try:
                             os.unlink(prompt_file)
-                        except:
+                        except OSError:
                             pass
 
                         return True
@@ -380,7 +380,7 @@ rm {prompt_file}
             # Clean up
             try:
                 os.unlink(prompt_file)
-            except:
+            except OSError:
                 pass
 
             return False

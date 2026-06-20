@@ -9,6 +9,7 @@ import tiktoken
 
 SCHEMA_VERSION = 5
 CLIS = ('codex', 'kiro', 'gemini', 'claude')
+_VALID_META_TABLES = frozenset({'meta'} | {f'meta_{c}' for c in CLIS})
 
 _encoder = tiktoken.get_encoding("cl100k_base")
 
@@ -47,10 +48,14 @@ class ChatStorage:
             self._set_meta('meta', 'schema_version', str(SCHEMA_VERSION))
     
     def _set_meta(self, table: str, key: str, value: str):
+        if table not in _VALID_META_TABLES:
+            raise ValueError(f"Invalid meta table: {table}")
         with self._conn() as conn:
             conn.execute(f'INSERT OR REPLACE INTO {table} (key, value) VALUES (?, ?)', (key, value))
     
     def _get_meta(self, table: str, key: str) -> str:
+        if table not in _VALID_META_TABLES:
+            raise ValueError(f"Invalid meta table: {table}")
         with self._conn() as conn:
             row = conn.execute(f'SELECT value FROM {table} WHERE key = ?', (key,)).fetchone()
             return row[0] if row else None
@@ -149,7 +154,8 @@ class ChatStorage:
         if source:
             sql += " AND source = ?"
             params.append(source)
-        sql += f" ORDER BY start_time DESC LIMIT {limit}"
+        sql += " ORDER BY start_time DESC LIMIT ?"
+        params.append(int(limit))
         
         results = []
         with self._conn() as conn:
@@ -181,7 +187,8 @@ class ChatStorage:
         if source:
             sql += " WHERE source = ?"
             params.append(source)
-        sql += f" ORDER BY start_time DESC LIMIT {limit} OFFSET {offset}"
+        sql += " ORDER BY start_time DESC LIMIT ? OFFSET ?"
+        params.extend([int(limit), int(offset)])
         
         results = []
         with self._conn() as conn:

@@ -246,10 +246,10 @@ def is_jsonl_excel(excel_path: Path) -> bool:
                         obj = json.loads(val)
                         if 'title' in obj and 'content' in obj:
                             return True
-                    except:
+                    except (json.JSONDecodeError, KeyError, ValueError):
                         pass
         return False
-    except:
+    except Exception:
         return False
 
 
@@ -289,7 +289,7 @@ def run_jsonl_excel_to_jsonl(excel_path: Path, project_root: Path) -> int:
                             "title": obj["title"][:80],
                             "content": obj["content"]
                         }, ensure_ascii=False))
-                except:
+                except (json.JSONDecodeError, KeyError, ValueError):
                     pass
         
         # 处理数据行
@@ -310,7 +310,7 @@ def run_jsonl_excel_to_jsonl(excel_path: Path, project_root: Path) -> int:
                                 "title": obj["title"][:80],
                                 "content": obj["content"]
                             }, ensure_ascii=False))
-                    except:
+                    except (json.JSONDecodeError, KeyError, ValueError):
                         pass
     
     if not output_lines:

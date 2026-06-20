@@ -188,7 +188,7 @@ class CodeAnalyzer:
                 if param_idx < len(params):
                     try:
                         params[param_idx].default = ast.unparse(default) if hasattr(ast, 'unparse') else str(default)
-                    except:
+                    except (AttributeError, ValueError):
                         params[param_idx].default = "..."
 
         # Extract return type
@@ -196,7 +196,7 @@ class CodeAnalyzer:
         if node.returns:
             try:
                 return_type = ast.unparse(node.returns) if hasattr(ast, 'unparse') else None
-            except:
+            except (AttributeError, ValueError):
                 pass
 
         # Extract decorators
@@ -207,7 +207,7 @@ class CodeAnalyzer:
                     decorators.append(ast.unparse(decorator))
                 elif isinstance(decorator, ast.Name):
                     decorators.append(decorator.id)
-            except:
+            except (AttributeError, ValueError):
                 pass
 
         # Extract docstring
