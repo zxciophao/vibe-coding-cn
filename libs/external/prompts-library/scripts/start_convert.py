@@ -31,11 +31,19 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import os
 import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
 from typing import List
+
+# Add project root to path for shared utilities
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")))
+from libs.common.utils.prompt_fs import (
+    has_prompt_files as _has_prompt_files,
+    list_excel_files as _list_excel_files,
+)
 
 
 def ts_from_path(p: Path) -> str:
@@ -108,18 +116,13 @@ def run_docs_to_excel_for_dir(prompts_dir: Path, scripts_dir: Path, out_root: Pa
 
 
 def find_xlsx_files(input_excel_dir: Path) -> List[Path]:
-    if not input_excel_dir.exists():
-        return []
-    return sorted([p for p in input_excel_dir.iterdir() if p.is_file() and p.suffix.lower() in {".xlsx"}], key=lambda p: p.stat().st_mtime)
+    """Thin wrapper delegating to shared utility."""
+    return _list_excel_files(input_excel_dir)
 
 
 def has_prompt_files(input_docs_dir: Path) -> bool:
-    if not input_docs_dir.exists():
-        return False
-    for p in input_docs_dir.rglob("*.md"):
-        if p.name.startswith("(") and ")_" in p.name:
-            return True
-    return False
+    """Thin wrapper delegating to shared utility."""
+    return _has_prompt_files(input_docs_dir)
 
 
 def main() -> None:

@@ -84,6 +84,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
+# Add project root to path for shared utilities
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
+from libs.common.utils.prompt_fs import (
+    has_prompt_files as _has_prompt_files,
+    list_excel_files as _list_excel_files,
+    docs_to_jsonl_records,
+)
+from libs.common.utils.jsonl_io import read_jsonl, write_jsonl
+
 # Optional Rich UI imports (fallback to plain if unavailable)
 try:
     from rich.console import Console
@@ -118,20 +127,13 @@ def get_repo_root() -> Path:
 
 
 def list_excel_files(excel_dir: Path) -> List[Path]:
-    if not excel_dir.exists():
-        return []
-    return sorted([p for p in excel_dir.iterdir() if p.is_file() and p.suffix.lower() == ".xlsx"], key=lambda p: p.stat().st_mtime)
+    """Thin wrapper delegating to shared utility."""
+    return _list_excel_files(excel_dir)
 
 
 def has_prompt_files(directory: Path) -> bool:
-    if not directory.exists():
-        return False
-    # Detect files like "(r,c)_*.md" anywhere under the directory
-    for file_path in directory.rglob("*.md"):
-        name = file_path.name
-        if name.startswith("(") and ")_" in name:
-            return True
-    return False
+    """Thin wrapper delegating to shared utility."""
+    return _has_prompt_files(directory)
 
 
 def list_doc_sets(docs_dir: Path) -> List[Path]:
@@ -166,59 +168,33 @@ def run_start_convert(start_convert: Path, mode: str, project_root: Path, select
 
 
 def run_docs_to_jsonl(docs_path: Path, project_root: Path) -> int:
-    """Convert docs folder to JSONL format."""
-    import json
-    import re
-    
+    """Convert docs folder to JSONL format using shared utility."""
     prompts_dir = docs_path / "prompts"
     if not prompts_dir.exists():
         print(f"❌ 找不到 prompts 目录: {prompts_dir}")
         return 1
-    
+
+    records = docs_to_jsonl_records(docs_path)
+    if not records:
+        print(f"❌ 未找到有效的提示词文件: {docs_path}")
+        return 1
+
     output_dir = project_root / "prompt_jsonl"
-    output_dir.mkdir(parents=True, exist_ok=True)
     output_file = output_dir / f"{docs_path.name}.jsonl"
-    
-    records = []
-    for category_dir in sorted(prompts_dir.iterdir()):
-        if not category_dir.is_dir():
-            continue
-        
-        m = re.match(r'\((\d+)\)_(.+)', category_dir.name)
-        cat_id, cat_name = (m.groups() if m else (0, category_dir.name))
-        
-        for md_file in sorted(category_dir.glob("*.md")):
-            if md_file.name == "index.md":
-                continue
-            
-            fm = re.match(r'\((\d+),(\d+)\)_(.+)\.md', md_file.name)
-            if not fm:
-                continue
-            
-            row, col, title = fm.groups()
-            content = md_file.read_text(encoding='utf-8')
-            
-            records.append({
-                "category_id": int(cat_id),
-                "category": cat_name,
-                "row": int(row),
-                "col": int(col),
-                "title": title[:80],
-                "content": content
-            })
-    
-    with open(output_file, 'w', encoding='utf-8') as f:
-        for r in records:
-            f.write(json.dumps(r, ensure_ascii=False) + '\n')
-    
+    write_jsonl(records, output_file)
+
     print(f"✅ Docs→JSONL OK: {docs_path.name} → {output_file.relative_to(project_root)}")
     return 0
 
 
 def list_jsonl_files(jsonl_dir: Path) -> List[Path]:
+    """Return .jsonl files under *jsonl_dir* sorted by modification time."""
     if not jsonl_dir.exists():
         return []
-    return sorted([p for p in jsonl_dir.iterdir() if p.is_file() and p.suffix.lower() == ".jsonl"], key=lambda p: p.stat().st_mtime)
+    return sorted(
+        [p for p in jsonl_dir.iterdir() if p.is_file() and p.suffix.lower() == ".jsonl"],
+        key=lambda p: p.stat().st_mtime,
+    )
 
 
 def is_jsonl_excel(excel_path: Path) -> bool:
