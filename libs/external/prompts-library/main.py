@@ -246,10 +246,11 @@ def is_jsonl_excel(excel_path: Path) -> bool:
                         obj = json.loads(val)
                         if 'title' in obj and 'content' in obj:
                             return True
-                    except:
+                    except (json.JSONDecodeError, ValueError):
                         pass
         return False
-    except:
+    except (ValueError, KeyError, pd.errors.EmptyDataError) as exc:
+        print(f"⚠️ 检测 Excel 格式时出错 {excel_path}: {exc}")
         return False
 
 
@@ -289,8 +290,8 @@ def run_jsonl_excel_to_jsonl(excel_path: Path, project_root: Path) -> int:
                             "title": obj["title"][:80],
                             "content": obj["content"]
                         }, ensure_ascii=False))
-                except:
-                    pass
+                except (json.JSONDecodeError, ValueError, KeyError) as exc:
+                    print(f"⚠️ 解析列头 JSON 失败 (sheet={sheet}, col={col_idx}): {exc}")
         
         # 处理数据行
         for row_idx, row in df.iterrows():
@@ -310,8 +311,8 @@ def run_jsonl_excel_to_jsonl(excel_path: Path, project_root: Path) -> int:
                                 "title": obj["title"][:80],
                                 "content": obj["content"]
                             }, ensure_ascii=False))
-                    except:
-                        pass
+                    except (json.JSONDecodeError, ValueError, KeyError) as exc:
+                        print(f"⚠️ 解析单元格 JSON 失败 (sheet={sheet}, row={row_idx}, col={col_idx}): {exc}")
     
     if not output_lines:
         print(f"❌ 未找到有效的 JSONL 数据: {excel_path}")
@@ -343,9 +344,12 @@ def run_jsonl_to_excel(jsonl_path: Path, project_root: Path) -> int:
     
     records = []
     with open(jsonl_path, 'r', encoding='utf-8') as f:
-        for line in f:
+        for line_num, line in enumerate(f, 1):
             if line.strip():
-                records.append(json.loads(line))
+                try:
+                    records.append(json.loads(line))
+                except json.JSONDecodeError as exc:
+                    print(f"⚠️ JSONL 第 {line_num} 行解析失败: {exc}")
     
     if not records:
         print(f"❌ JSONL 文件为空: {jsonl_path}")

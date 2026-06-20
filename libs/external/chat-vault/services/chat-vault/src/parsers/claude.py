@@ -26,7 +26,10 @@ class ClaudeParser(BaseParser):
                 line = line.strip()
                 if not line:
                     continue
-                data = json.loads(line)
+                try:
+                    data = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
                 content = data.get('display', '')
                 if not content:
                     continue

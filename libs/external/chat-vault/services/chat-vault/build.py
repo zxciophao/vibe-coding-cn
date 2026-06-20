@@ -33,6 +33,9 @@ def main():
     subprocess.run(cmd, check=True)
     
     exe = "dist/ai-chat-converter.exe" if sys.platform == "win32" else "dist/ai-chat-converter"
+    if not os.path.exists(exe):
+        print(f"\n✗ 打包似乎成功但找不到输出文件: {exe}", file=sys.stderr)
+        sys.exit(1)
     size = os.path.getsize(exe) / 1024 / 1024
     print(f"\n✓ 打包完成: {exe} ({size:.1f} MB)")
 
