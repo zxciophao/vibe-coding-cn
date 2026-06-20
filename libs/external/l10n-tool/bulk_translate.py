@@ -17,6 +17,10 @@ import sys
 from pathlib import Path
 from typing import Iterable, List
 
+# Add project root to path for shared utilities
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
+from libs.common.utils.markdown_translate import translate_blocks as _translate_blocks
+
 try:
     from deep_translator import GoogleTranslator
 except ImportError:
@@ -25,46 +29,28 @@ except ImportError:
 
 
 def translate_blocks(text: str, translator: GoogleTranslator) -> str:
+    """Translate text preserving code blocks, with per-line fallback."""
     lines = text.splitlines()
-    translated: List[str] = []
-    in_code = False
-    buffer: List[str] = []
 
-    def flush_buffer():
-        if not buffer:
-            return
-        chunk = "\n".join(buffer)
+    def _do_translate(chunk: str) -> str:
         try:
             result = translator.translate(chunk)
             if result is None:
                 raise RuntimeError("翻译返回空结果")
-            translated.extend(result.split("\n"))
+            return result
         except Exception:
-            # 兜底：按行逐条翻译，避免整段失败
-            for line in buffer:
+            # Fallback: translate line by line
+            fallback_lines = []
+            for line in chunk.split("\n"):
                 try:
                     res_line = translator.translate(line) or line
                 except Exception:
-                    res_line = line  # 保留原文，留待人工校对
-                translated.append(res_line)
-        buffer.clear()
+                    res_line = line
+                fallback_lines.append(res_line)
+            return "\n".join(fallback_lines)
 
-    for line in lines:
-        if line.strip().startswith("```"):
-            flush_buffer()
-            in_code = not in_code
-            translated.append(line)
-            continue
-        if in_code:
-            translated.append(line)
-            continue
-        if not line.strip():
-            flush_buffer()
-            translated.append(line)
-            continue
-        buffer.append(line)
-    flush_buffer()
-    return "\n".join(translated)
+    translated_lines = _translate_blocks(lines, _do_translate)
+    return "\n".join(translated_lines)
 
 
 def iter_source_files(src_root: Path) -> Iterable[Path]:

@@ -12,6 +12,10 @@ import os
 import sys
 from typing import List
 
+# Add project root to path for shared utilities
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
+from libs.common.utils.markdown_translate import translate_blocks as _translate_blocks
+
 try:
     from deep_translator import GoogleTranslator
 except ImportError as exc:  # pragma: no cover - 运行前请安装依赖
@@ -21,40 +25,15 @@ except ImportError as exc:  # pragma: no cover - 运行前请安装依赖
 
 def translate_blocks(lines: List[str], src: str, tgt: str) -> List[str]:
     """逐段翻译，保持代码块原样，减少上下文丢失。"""
-    translated: List[str] = []
-    in_code = False
-    buffer: List[str] = []
     translator = GoogleTranslator(source=src, target=tgt)
 
-    def flush_buffer():
-        if not buffer:
-            return
-        text = "\n".join(buffer)
-        try:
-            result = translator.translate(text)
-        except Exception as exc:  # pragma: no cover
-            raise RuntimeError(f"翻译失败: {exc}") from exc
-        translated.extend(result.split("\n"))
-        buffer.clear()
+    def _do_translate(text: str) -> str:
+        result = translator.translate(text)
+        if result is None:
+            raise RuntimeError("翻译返回空结果")
+        return result
 
-    for line in lines:
-        if line.strip().startswith("```"):
-            flush_buffer()
-            in_code = not in_code
-            translated.append(line)
-            continue
-        if in_code:
-            translated.append(line)
-            continue
-        # 空行作为段落分割，先刷新再保留空行
-        if not line.strip():
-            flush_buffer()
-            translated.append(line)
-            continue
-        buffer.append(line)
-
-    flush_buffer()
-    return translated
+    return _translate_blocks(lines, _do_translate)
 
 
 def main() -> int:
@@ -76,7 +55,7 @@ def main() -> int:
     with open(args.input, "r", encoding="utf-8") as f:
         lines = f.read().splitlines()
 
-    translated = translate_blocks(lines, args.src_lang, args.tgt_lang)
+    translated = translate_blocks(lines, args.src_lang, args.tgt_lang)  # noqa: E501
 
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as f:

@@ -1,5 +1,11 @@
 import json
 import os
+import sys
+from pathlib import Path
+
+# Add project root to path for shared utilities
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")))
+from libs.common.utils.jsonl_io import read_jsonl, write_jsonl
 
 mapping = {
     # 编程技术
@@ -128,27 +134,22 @@ id_map = {
 input_file = "prompt_jsonl/prompt_docs_2025_1222_004537.jsonl"
 output_file = "prompt_jsonl/prompt_docs_refactored.jsonl"
 
+
 def process():
+    records = read_jsonl(Path(input_file))
     stats = {}
-    with open(input_file, 'r', encoding='utf-8') as fin, \
-         open(output_file, 'w', encoding='utf-8') as fout:
-        for line in fin:
-            if not line.strip(): continue
-            data = json.loads(line)
-            old_cat = data.get('category', '')
-            new_cat = mapping.get(old_cat, "综合杂项")
-            
-            # Keep original category in tags if it doesn't exist?
-            # Or just replace. The user said "只调整 'category'"
-            data['category'] = new_cat
-            data['category_id'] = id_map.get(new_cat, 7)
-            
-            fout.write(json.dumps(data, ensure_ascii=False) + '\n')
-            stats[new_cat] = stats.get(new_cat, 0) + 1
-            
+    for data in records:
+        old_cat = data.get('category', '')
+        new_cat = mapping.get(old_cat, "综合杂项")
+        data['category'] = new_cat
+        data['category_id'] = id_map.get(new_cat, 7)
+        stats[new_cat] = stats.get(new_cat, 0) + 1
+
+    write_jsonl(records, Path(output_file))
     print("Refactor complete.")
     for cat, count in stats.items():
         print(f"{cat}: {count}")
+
 
 if __name__ == "__main__":
     process()
