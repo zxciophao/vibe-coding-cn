@@ -288,7 +288,7 @@ def process(parser, paths) -> tuple:
             else:
                 skipped += 1
         except Exception as e:
-            log.debug(f"解析失败 {f}: {e}")
+            log.warning(f"解析失败 {f}: {e}")
             errors += 1
     return added, updated, skipped, errors
 
@@ -311,7 +311,7 @@ def process_multi(parser, paths, source: str) -> tuple:
                 else:
                     skipped += 1
         except Exception as e:
-            log.debug(f"解析失败 {f}: {e}")
+            log.warning(f"解析失败 {f}: {e}")
             errors += 1
     return added, updated, skipped, errors
 

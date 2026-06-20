@@ -1,15 +1,24 @@
 import json
+import os
 import pandas as pd
 
 input_file = "prompt_jsonl/prompt_docs_refactored.jsonl"
 output_file = "prompt_excel/prompt_docs_refactored.xlsx"
 
 def process():
+    if not os.path.exists(input_file):
+        print(f"❌ 输入文件不存在: {input_file}")
+        return
+
     data_by_cat = {}
     with open(input_file, 'r', encoding='utf-8') as f:
-        for line in f:
+        for line_num, line in enumerate(f, 1):
             if not line.strip(): continue
-            item = json.loads(line)
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as exc:
+                print(f"⚠️ 第 {line_num} 行 JSON 解析失败: {exc}")
+                continue
             cat = item['category']
             if cat not in data_by_cat:
                 data_by_cat[cat] = []

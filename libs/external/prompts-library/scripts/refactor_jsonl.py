@@ -129,17 +129,23 @@ input_file = "prompt_jsonl/prompt_docs_2025_1222_004537.jsonl"
 output_file = "prompt_jsonl/prompt_docs_refactored.jsonl"
 
 def process():
+    if not os.path.exists(input_file):
+        print(f"❌ 输入文件不存在: {input_file}")
+        return
+
     stats = {}
     with open(input_file, 'r', encoding='utf-8') as fin, \
          open(output_file, 'w', encoding='utf-8') as fout:
-        for line in fin:
+        for line_num, line in enumerate(fin, 1):
             if not line.strip(): continue
-            data = json.loads(line)
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError as exc:
+                print(f"⚠️ 第 {line_num} 行 JSON 解析失败: {exc}")
+                continue
             old_cat = data.get('category', '')
             new_cat = mapping.get(old_cat, "综合杂项")
             
-            # Keep original category in tags if it doesn't exist?
-            # Or just replace. The user said "只调整 'category'"
             data['category'] = new_cat
             data['category_id'] = id_map.get(new_cat, 7)
             

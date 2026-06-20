@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 from collections import defaultdict
 
@@ -7,6 +8,10 @@ output_file = "prompt_jsonl/prompt_docs_refactored_reindexed.jsonl"
 backup_file = "prompt_jsonl/prompt_docs_refactored_before_reindex.jsonl.bak"
 
 def reindex_rows():
+    if not os.path.exists(input_file):
+        print(f"❌ 输入文件不存在: {input_file}")
+        return
+
     # 1. Backup
     shutil.copy(input_file, backup_file)
     print(f"Backup created: {backup_file}")
@@ -15,9 +20,13 @@ def reindex_rows():
     items_by_cat = defaultdict(list)
     
     with open(input_file, 'r', encoding='utf-8') as f:
-        for line in f:
+        for line_num, line in enumerate(f, 1):
             if not line.strip(): continue
-            item = json.loads(line)
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as exc:
+                print(f"⚠️ 第 {line_num} 行 JSON 解析失败: {exc}")
+                continue
             cat = item.get('category', 'Uncategorized')
             items_by_cat[cat].append(item)
 

@@ -29,7 +29,11 @@ class ChatWatcher:
         self.observer = Observer()
         handler = ChatFileHandler(callback, extensions)
         for path in paths:
-            self.observer.schedule(handler, path, recursive=True)
+            try:
+                self.observer.schedule(handler, path, recursive=True)
+            except (FileNotFoundError, OSError) as e:
+                import logging
+                logging.getLogger('ai_chat_converter').warning(f"无法监听路径 {path}: {e}")
     
     def start(self):
         self.observer.start()

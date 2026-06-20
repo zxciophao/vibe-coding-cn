@@ -56,51 +56,51 @@ def translate_path_component(component):
         return "Intelligent_Requirement_Understanding_and_R_D_Navigation_Engine"
     if "软件工程分析" == component:
         return "Software_Engineering_Analysis"
-    if "系统架构可视化生成Mermaid":
+    if component == "系统架构可视化生成Mermaid":
         return "System_Architecture_Visualization_Generation_Mermaid"
-    if "系统架构":
+    if component == "系统架构":
         return "System_Architecture"
-    if "简易提示词优化器":
+    if component == "简易提示词优化器":
         return "Simple_Prompt_Optimizer"
-    if "提示工程师任务说明":
+    if component == "提示工程师任务说明":
         return "Prompt_Engineer_Task_Description"
-    if "高质量代码开发专家":
+    if component == "高质量代码开发专家":
         return "High_Quality_Code_Development_Expert"
-    if "标准项目目录结构":
+    if component == "标准项目目录结构":
         return "Standard_Project_Directory_Structure"
-    if "分析1":
+    if component == "分析1":
         return "Analysis_1"
-    if "分析2":
+    if component == "分析2":
         return "Analysis_2"
-    if "执行纯净性检测":
+    if component == "执行纯净性检测":
         return "Perform_Purity_Test"
-    if "标准化流程":
+    if component == "标准化流程":
         return "Standardized_Process"
-    if "项目上下文文档生成":
+    if component == "项目上下文文档生成":
         return "Project_Context_Document_Generation"
-    if "人机对齐":
+    if component == "人机对齐":
         return "Human_AI_Alignment"
-    if "plan提示词":
+    if component == "plan提示词":
         return "Plan_Prompt"
-    if "Claude Code 八荣八耻":
+    if component == "Claude Code 八荣八耻":
         return "Claude_Code_Eight_Honors_and_Eight_Shames"
-    if "任务描述，分析与补全任务":
+    if component == "任务描述，分析与补全任务":
         return "Task_Description_Analysis_and_Completion"
-    if "前端设计":
+    if component == "前端设计":
         return "Frontend_Design"
-    if "输入简单的日常行为的研究报告摘要":
+    if component == "输入简单的日常行为的研究报告摘要":
         return "Summary_of_Research_Report_on_Simple_Daily_Behaviors"
-    if "胶水开发":
+    if component == "胶水开发":
         return "Glue_Development"
-    if "sh控制面板生成":
+    if component == "sh控制面板生成":
         return "SH_Control_Panel_Generation"
-    if "角色定义":
+    if component == "角色定义":
         return "Role_Definition"
-    if "CLAUDE 记忆":
+    if component == "CLAUDE 记忆":
         return "CLAUDE_Memory"
-    if "Docs文件夹中文命名提示词":
+    if component == "Docs文件夹中文命名提示词":
         return "Docs_Folder_Chinese_Naming_Prompt"
-    if "通用项目架构综合分析与优化框架":
+    if component == "通用项目架构综合分析与优化框架":
         return "General_Project_Architecture_Comprehensive_Analysis_and_Optimization_Framework"
     if "执行📘_文件头注释规范（用于所有代码文件最上方）" == component:
         return "Execute_File_Header_Comment_Specification_for_All_Code_Files"
